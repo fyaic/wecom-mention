@@ -199,3 +199,23 @@ def test_sender_local_rate_limit(tmp_path):
     assert s.send("a", GOOD_URL, "G", {"t": 1})["state"] == "sent"
     assert s.send("b", GOOD_URL, "G", {"t": 2})["state"] == "sent"
     assert s.send("c", GOOD_URL, "G", {"t": 3})["state"] == "rate_limited"
+
+
+def test_resolver_chinese_name_miss_falls_back_to_full_name(tmp_path):
+    """灰度实测（2026-12-30）：「英文名（中文名）」形态的部分联系人括号中文名
+    搜不到（中文别名未入索引）——须用全名/英文名兜底再搜一次。"""
+    calls = []
+
+    def fake_run(args):
+        if args[:3] == ["auth", "show", "--status"]:
+            return "authorized"
+        kw = json.loads(args[-1])["keywords"][0]
+        calls.append(kw)
+        if kw == "张三":                       # 中文名：0 结果
+            return json.dumps({"users": []})
+        return _cli_payload()                   # 全名：唯一命中
+
+    r = Resolver("测试组织", cache_path=tmp_path / "id.db", run_cli=fake_run)
+    p = r("Zhang（张三）")
+    assert p and p["userid"] == "uid001"
+    assert calls == ["张三", "Zhang（张三）"]    # 先中文名、miss 后全名兜底

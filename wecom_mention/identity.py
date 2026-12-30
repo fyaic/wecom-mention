@@ -115,12 +115,18 @@ class Resolver:
             status = self._run(["auth", "show", "--status"])
             if status != "authorized":
                 return None, "identity_unauthorized"
+            # 关键词候选（灰度实测 2026-12-30：部分联系人括号中文名搜不到——
+            # 中文别名未入搜索索引；英文名/全名兜底。依次尝试，首个有结果的为准）
             match = re.search(r"[（(](.*?)[）)]", name)
-            keyword = match.group(1) if match else name
-            data = json.loads(self._run(
-                ["contact", "users", "search", "--json",
-                 json.dumps({"keywords": [keyword]}, ensure_ascii=False)]))
-            found: dict[str, dict] = {}
+            keywords = [match.group(1)] if match else []
+            keywords.append(name)
+            data, found = {}, {}
+            for kw in dict.fromkeys(keywords):
+                data = json.loads(self._run(
+                    ["contact", "users", "search", "--json",
+                     json.dumps({"keywords": [kw]}, ensure_ascii=False)]))
+                if data.get("users"):
+                    break
             for u in data.get("users", []):
                 display = u.get("name", "")
                 aliases = {normalize(display), normalize(u.get("alias", "")),
