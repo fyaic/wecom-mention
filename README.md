@@ -1,6 +1,7 @@
 # wecom-mention
 
 > 企微**群机器人 webhook** @人通知卡片的可复用方法论与最小实现——从 [warecheck](https://github.com/fyaic/warecheck) 生产实证中 cherrypick，stdlib only、零依赖、零出站测试。
+> 配套实测指南：[docs/wecom-at-people-guide.md](docs/wecom-at-people-guide.md)（双端实测的创建步骤/正误姿势/前提/验收/故障速查，2026-11-09 macOS 5.0.13+iOS）。
 
 ## 解决什么问题
 

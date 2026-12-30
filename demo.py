@@ -73,6 +73,10 @@ def cmd_send(args) -> int:
               + (f"（{receipt.get('reason')}）" if receipt.get("reason") else ""))
         if receipt["state"] not in ("sent", "duplicate"):
             rc = 1
+    if uids:
+        # 实测教训（docs/wecom-at-people-guide.md）：errcode=0 不代表 @ 成功
+        print("[验收] 新群必做一次真人验收：手机+电脑各看——@ 是蓝色、企微弹提醒、"
+              "点 @ 能打开名片。")
     return rc
 
 
