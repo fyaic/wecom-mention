@@ -11,7 +11,9 @@
 ## 五分钟上手
 
 ```bash
-# 1. 群里添加机器人（企微 UI 人工动作），拿到 webhook URL；写凭据文件（0600）
+# 1. 群里添加机器人：群聊右上角「···」→ 群设置面板 →「消息推送」→ 添加 →
+#    选「自定义消息推送」→ 填名称、复制 Webhook 地址（丢了只能删机器人重建）。
+#    （企微 macOS 5.0.13 实测入口；部分版本叫「群机器人」）
 cp config/config.example.env config/wecom-webhooks.env && chmod 600 config/wecom-webhooks.env
 #    填 PICKUP_WECOM_TEST_GROUP / PICKUP_WECOM_TEST_WEBHOOK
 
@@ -42,9 +44,14 @@ python demo.py send --group "测试群甲" --at "Bob（李四）" \
 | **markdown 消息** | `content` 里写 `<@userid>`（尾行集中放） | 4096 字节 |
 | **text 消息** | `mentioned_list`（userid）/ `mentioned_mobile_list`（手机号） | 2048 字节 |
 
-- markdown 是「卡片观感」（加粗标题+列表），**@ 必须是官方 userid**——显示名/花名/bridge 别名写进去只是纯文本。
-- 身份里有手机号没 userid → 走 text+`mentioned_mobile_list`（`build_text`）。
+- markdown 是「卡片观感」（加粗标题+列表），**@ 必须是官方 userid**（`wobO-` 开头，wecom-cli contact users search 或管理后台通讯录获取）——显示名/花名/bridge 别名写进去只是纯文本。
+- ~~text+`mentioned_list` 兜底~~ **不推荐**：双端实测 text 路线在**手机端不显示 @**（黑色）；仅拿不到 userid 只有手机号时作桌面端降级（`build_text` 已标注）。
+- `markdown_v2` 不支持 @——别用。
 - 超长分片（`split_markdown`）：按行累计 ~3800B 切片，`<@userid>` 只放第一片。
+
+**两条必须满足的前提（双端实测，2026-11-09）**：
+1. **被 @ 的人必须在群里**——群机器人无法 @ 群外成员，API 返回 errcode=0 但对方收不到提醒；
+2. **userid 必须正确**——errcode=0 ≠ @ 成功，新群必做一次真人验收：手机+电脑各看一遍，@ 是蓝色、企微弹提醒、点 @ 能打开名片。
 
 ### 2. 显示名 → userid：wecom-cli 通讯录（bridge 没有这个 API）
 

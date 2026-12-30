@@ -50,7 +50,10 @@ def build_markdown(headline: str, lines: list[str], userids: list[str]) -> dict:
 def build_text(headline: str, lines: list[str], *,
                userids: list[str] | None = None,
                mobiles: list[str] | None = None) -> dict:
-    """text 消息兜底（身份里有手机号、或目标客户端不渲染 markdown 时）。"""
+    """text 消息兜底——**不推荐**：2026-11-09 双端实测（macOS 5.0.13+iOS，
+    用户指南实证）text+mentioned_list 在**手机端不显示 @**（黑色纯文本）；
+    markdown 正文内嵌 <@userid> 才双端蓝色。仅当确实拿不到 userid、只有
+    手机号时作为桌面端降级使用。"""
     mentioned = [_check_userid(u) for u in (userids or [])]
     mobile_list = [m for m in (mobiles or []) if re.fullmatch(r"\+?[0-9]{7,15}", m)]
     if not mentioned and not mobile_list:
